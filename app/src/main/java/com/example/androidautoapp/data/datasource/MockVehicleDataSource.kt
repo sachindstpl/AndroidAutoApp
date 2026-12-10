@@ -15,7 +15,7 @@ class MockVehicleDataSource: VehicleDataSource {
                 speed = 0,
                 gear = "P",
                 batteryPercentage = 85,
-                fuelPercentage = 70,
+                fuelPercentage = 100,
                 temperature = 28
             ),
 
@@ -31,7 +31,7 @@ class MockVehicleDataSource: VehicleDataSource {
                 speed = 40,
                 gear = "D",
                 batteryPercentage = 85,
-                fuelPercentage = 70,
+                fuelPercentage = 60,
                 temperature = 28
             ),
 
@@ -39,7 +39,7 @@ class MockVehicleDataSource: VehicleDataSource {
                 speed = 60,
                 gear = "D",
                 batteryPercentage = 84,
-                fuelPercentage = 70,
+                fuelPercentage = 40,
                 temperature = 28
             ),
 
@@ -47,7 +47,7 @@ class MockVehicleDataSource: VehicleDataSource {
                 speed = 80,
                 gear = "D",
                 batteryPercentage = 84,
-                fuelPercentage = 69,
+                fuelPercentage = 30,
                 temperature = 28
             ),
 
@@ -55,7 +55,7 @@ class MockVehicleDataSource: VehicleDataSource {
                 speed = 0,
                 gear = "P",
                 batteryPercentage = 84,
-                fuelPercentage = 69,
+                fuelPercentage = 19,
                 temperature = 28
             )
         )

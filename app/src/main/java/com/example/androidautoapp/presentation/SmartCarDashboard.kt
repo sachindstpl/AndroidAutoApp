@@ -1,58 +1,63 @@
 package com.example.androidautoapp.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.androidautoapp.data.datasource.MockVehicleDataSource
-import com.example.androidautoapp.data.model.VehicleData
-import com.example.androidautoapp.data.repository.VehicleRepositoryImpl
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun SmartCarDashboard() {
-    val dataSource = MockVehicleDataSource()
-    val repository = VehicleRepositoryImpl(dataSource)
+fun SmartCarDashboard(
+    viewModel: DashboardViewModel
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val vehicleState = remember {
-        mutableStateOf(VehicleData())
-    }
-
-    LaunchedEffect(Unit) {
-        repository.observerVehicleData().collect { vehicleData ->
-                vehicleState.value = vehicleData
-        }
-    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF101820))
-            .padding(24.dp)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         DashboardHeader()
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        SpeedometerSection(
-            speed = vehicleState.value.speed,
-            gear = vehicleState.value.gear
-        )
+        if (uiState.isLoading) {
+            CircularProgressIndicator(
+                color = Color.White
+            )
+        } else if (uiState.errorMessage != null) {
+            Text(
+                text = uiState.errorMessage ?: "Unknown error",
+                color = Color.Red
+            )
+        } else {
+            SpeedometerSection(
+                speed = uiState.speed,
+                gear = uiState.gear
+            )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-        VehicleStatusSection(
-            battery = vehicleState.value.batteryPercentage,
-            fuel = vehicleState.value.fuelPercentage,
-            temperature = vehicleState.value.temperature
-        )
+            VehicleStatusSection(
+                battery = uiState.batteryPercentage,
+                fuel = uiState.fuelPercentage,
+                temperature = uiState.temperature
+            )
+        }
 
     }
 }
