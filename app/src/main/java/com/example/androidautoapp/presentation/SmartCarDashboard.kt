@@ -13,18 +13,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.example.androidautoapp.data.MockVehicleDataSource
-import com.example.androidautoapp.data.VehicleData
+import com.example.androidautoapp.data.datasource.MockVehicleDataSource
+import com.example.androidautoapp.data.model.VehicleData
+import com.example.androidautoapp.data.repository.VehicleRepositoryImpl
 
 @Composable
 fun SmartCarDashboard() {
+    val dataSource = MockVehicleDataSource()
+    val repository = VehicleRepositoryImpl(dataSource)
+
     val vehicleState = remember {
         mutableStateOf(VehicleData())
     }
 
     LaunchedEffect(Unit) {
-        val dataSource = MockVehicleDataSource()
-        dataSource.observerVehicleData().collect { vehicleData ->
+        repository.observerVehicleData().collect { vehicleData ->
                 vehicleState.value = vehicleData
         }
     }

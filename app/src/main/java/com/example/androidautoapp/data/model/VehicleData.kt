@@ -1,4 +1,4 @@
-package com.example.androidautoapp.data
+package com.example.androidautoapp.data.model
 
 data class VehicleData(
     val speed: Int = 0,

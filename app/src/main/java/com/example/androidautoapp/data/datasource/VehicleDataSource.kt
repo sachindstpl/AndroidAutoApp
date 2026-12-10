@@ -1,6 +1,6 @@
-package com.example.androidautoapp.domain
+package com.example.androidautoapp.data.datasource
 
-import com.example.androidautoapp.data.VehicleData
+import com.example.androidautoapp.data.model.VehicleData
 import kotlinx.coroutines.flow.Flow
 
 interface VehicleDataSource {

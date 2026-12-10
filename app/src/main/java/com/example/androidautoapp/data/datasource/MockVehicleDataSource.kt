@@ -1,6 +1,6 @@
-package com.example.androidautoapp.data
+package com.example.androidautoapp.data.datasource
 
-import com.example.androidautoapp.domain.VehicleDataSource
+import com.example.androidautoapp.data.model.VehicleData
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
