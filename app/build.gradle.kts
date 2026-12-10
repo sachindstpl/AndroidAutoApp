@@ -9,6 +9,8 @@ android {
     namespace = "com.example.androidautoapp"
     compileSdk = 37
 
+    useLibrary("android.car")
+
 
     defaultConfig {
         applicationId = "com.example.androidautoapp"
