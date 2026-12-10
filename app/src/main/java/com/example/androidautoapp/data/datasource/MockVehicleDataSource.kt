@@ -4,9 +4,10 @@ import com.example.androidautoapp.data.model.VehicleData
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
-class MockVehicleDataSource: VehicleDataSource {
+class MockVehicleDataSource @Inject constructor(): VehicleDataSource {
     override fun observerVehicleData(): Flow<VehicleData> = flow {
 
         val vehicleUpdates = listOf(
