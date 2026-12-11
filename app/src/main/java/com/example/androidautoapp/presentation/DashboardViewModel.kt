@@ -2,13 +2,18 @@ package com.example.androidautoapp.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.androidautoapp.data.datasource.AaosCarConnection
 import com.example.androidautoapp.data.datasource.SpeedDataSource
 import com.example.androidautoapp.domain.VehicleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -16,12 +21,22 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val repository: VehicleRepository,
-    private val speedDataSource: SpeedDataSource
+    private val speedDataSource: SpeedDataSource,
+    private val carConnection: AaosCarConnection
 
 ): ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState = _uiState.asStateFlow()
+
+    val isCarConnected: StateFlow<Boolean> =
+        carConnection.carPropertyManager
+            .map { it != null }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = false
+            )
 
     init {
      //   observeVehicleData()
@@ -73,7 +88,7 @@ class DashboardViewModel @Inject constructor(
                             speed = getSpeedKmh(vehicleData.speed),
                             gear = getGearLabel(vehicleData.gear),
                             isParkingBrakeEngaged = vehicleData.isParkingBrakeEngaged,
-                            isConnected = true,
+                            isConnected = isCarConnected.value,
                             isLoading = false
                         )
                     }

@@ -23,7 +23,7 @@ fun SmartCarDashboard(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
+    val isCarConnected by viewModel.isCarConnected.collectAsStateWithLifecycle()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -36,29 +36,36 @@ fun SmartCarDashboard(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        if (uiState.isLoading) {
-            CircularProgressIndicator(
-                color = Color.White
-            )
-        } else if (uiState.errorMessage != null) {
-            Text(
-                text = uiState.errorMessage ?: "Unknown error",
-                color = Color.Red
-            )
+        if(!isCarConnected) {
+                Text(
+                    text = "Car Service Not Connected",
+                    color = Color.Red
+                )
         } else {
-            SpeedometerSection(
-                speed = uiState.speed,
-                gear = uiState.gear,
-                isParkingBrakeEngaged = uiState.isParkingBrakeEngaged
-            )
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    color = Color.White
+                )
+            } else if (uiState.errorMessage != null) {
+                Text(
+                    text = uiState.errorMessage ?: "Unknown error",
+                    color = Color.Red
+                )
+            } else {
+                SpeedometerSection(
+                    speed = uiState.speed,
+                    gear = uiState.gear,
+                    isParkingBrakeEngaged = uiState.isParkingBrakeEngaged
+                )
 
-            Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-            VehicleStatusSection(
-                battery = uiState.batteryPercentage,
-                fuel = uiState.fuelPercentage,
-                temperature = uiState.temperature
-            )
+                VehicleStatusSection(
+                    battery = uiState.batteryPercentage,
+                    fuel = uiState.fuelPercentage,
+                    temperature = uiState.temperature
+                )
+            }
         }
 
     }
