@@ -24,7 +24,7 @@ class DashboardViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
-        observeVehicleData()
+     //   observeVehicleData()
         observeRealVehicleSpeed()
     }
     private fun observeVehicleData(){
@@ -43,8 +43,9 @@ class DashboardViewModel @Inject constructor(
                 }
                 .collect { vehicleData ->
                     _uiState.value = _uiState.value.copy(
-                        speed = vehicleData.speed,
-                        gear = vehicleData.gear,
+                        speed = getSpeedKmh(vehicleData.speed),
+                        gear = getGearLabel(vehicleData.gear),
+                        isParkingBrakeEngaged = vehicleData.isParkingBrakeEngaged,
                         batteryPercentage = vehicleData.batteryPercentage,
                         fuelPercentage = vehicleData.fuelPercentage,
                         temperature = vehicleData.temperature,
@@ -57,7 +58,7 @@ class DashboardViewModel @Inject constructor(
 
     private fun observeRealVehicleSpeed() {
         viewModelScope.launch {
-            speedDataSource.observeSpeedKmh()
+            speedDataSource.observeVehicleDataRec()
                 .catch { error ->
                     _uiState.update {
                         it.copy(
@@ -65,15 +66,32 @@ class DashboardViewModel @Inject constructor(
                         )
                     }
                 }
-                .collect { speed ->
+                .collect { vehicleData ->
 
                     _uiState.update {
                         it.copy(
-                            speed = speed,
-                            isConnected = true
+                            speed = getSpeedKmh(vehicleData.speed),
+                            gear = getGearLabel(vehicleData.gear),
+                            isParkingBrakeEngaged = vehicleData.isParkingBrakeEngaged,
+                            isConnected = true,
+                            isLoading = false
                         )
                     }
                 }
+        }
+    }
+
+    private fun getSpeedKmh(speed: Float): Int {
+        return (speed * 3.6f).toInt()
+    }
+
+    private fun getGearLabel(gear: Int): String {
+        return when (gear) {
+            0 -> "N"
+            1 -> "R"
+            2 -> "N"
+            4 -> "D"
+            else -> "Unknown"
         }
     }
 }

@@ -1,7 +1,8 @@
 package com.example.androidautoapp.data.datasource
 
+import com.example.androidautoapp.data.model.VehicleData
 import kotlinx.coroutines.flow.Flow
 
 interface SpeedDataSource {
-    fun observeSpeedKmh(): Flow<Int>
+    fun observeVehicleDataRec(): Flow<VehicleData>
 }

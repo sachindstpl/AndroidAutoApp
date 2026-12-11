@@ -48,7 +48,8 @@ fun SmartCarDashboard(
         } else {
             SpeedometerSection(
                 speed = uiState.speed,
-                gear = uiState.gear
+                gear = uiState.gear,
+                isParkingBrakeEngaged = uiState.isParkingBrakeEngaged
             )
 
             Spacer(modifier = Modifier.height(32.dp))

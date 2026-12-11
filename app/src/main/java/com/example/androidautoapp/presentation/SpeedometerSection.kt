@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun SpeedometerSection(
     speed: Int,
-    gear: String
+    gear: String,
+    isParkingBrakeEngaged: Boolean = false
 ){
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -42,6 +43,15 @@ fun SpeedometerSection(
         Text(
             text = "GEAR: $gear",
             color = Color.Green,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = if (isParkingBrakeEngaged) "Parking Brake: ON" else "Parking Brake: OFF",
+            color = if (isParkingBrakeEngaged) Color.Red else Color.Gray,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold
         )

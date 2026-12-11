@@ -4,6 +4,7 @@ import android.car.VehiclePropertyIds
 import android.car.hardware.CarPropertyValue
 import android.car.hardware.property.CarPropertyManager
 import android.util.Log
+import com.example.androidautoapp.data.model.VehicleData
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -15,22 +16,35 @@ class AaosVehicleDataSource @Inject constructor(
 ): SpeedDataSource {
     private val carPropertyManager = carProvider.carPropertyManager
 
-    fun observeSpeed(): Flow<Float> = callbackFlow {
+    fun observeVehicleData(): Flow<VehicleData> = callbackFlow {
+        var speed = 0f
+        var gear = 0
+        var parkingBrake = false
+
+        fun emitUpdatedData() {
+            trySend(
+                VehicleData(
+                    speed = speed,
+                    gear = gear,
+                    isParkingBrakeEngaged = parkingBrake
+                )
+            )
+        }
         val callback = object : CarPropertyManager.CarPropertyEventCallback {
             override fun onChangeEvent(value: CarPropertyValue<*>?) {
-                if (value?.propertyId == VehiclePropertyIds.PERF_VEHICLE_SPEED) {
-                    if (
-                        value.propertyId ==
-                        VehiclePropertyIds.PERF_VEHICLE_SPEED &&
-                        value.status == CarPropertyValue.STATUS_AVAILABLE
-                    ) {
-
-                        val speedMps =
-                            value.value as Float
-
-                        trySend(speedMps)
+                if(value?.status != CarPropertyValue.STATUS_AVAILABLE) return
+                when(value.propertyId) {
+                    VehiclePropertyIds.PERF_VEHICLE_SPEED -> {
+                        speed = value.value as Float
+                    }
+                    VehiclePropertyIds.CURRENT_GEAR -> {
+                        gear = value.value as Int
+                    }
+                    VehiclePropertyIds.PARKING_BRAKE_ON -> {
+                        parkingBrake = value.value as Boolean
                     }
                 }
+                emitUpdatedData()
             }
 
             override fun onErrorEvent(value: Int, p1: Int) {
@@ -42,34 +56,59 @@ class AaosVehicleDataSource @Inject constructor(
 
 
         }
+        val propertyIds = listOf(
+            VehiclePropertyIds.PERF_VEHICLE_SPEED,
+            VehiclePropertyIds.CURRENT_GEAR,
+            VehiclePropertyIds.PARKING_BRAKE_ON
+        )
+        val registeredProperties = mutableListOf<Int>()
 
-        // Older AAOS-compatible API
-        val registered =
-            carPropertyManager.registerCallback(
-                callback,
-                VehiclePropertyIds.PERF_VEHICLE_SPEED,
-                CarPropertyManager.SENSOR_RATE_UI
-            )
+        propertyIds.forEach { propertyId ->
+            val config = carPropertyManager.getCarPropertyConfig(propertyId)
 
-        if (!registered) {
-            close(
-                IllegalStateException(
-                    "Unable to register vehicle speed callback"
+            if (config == null) {
+                Log.w("AAOS", "Property not supported: $propertyId")
+                return@forEach
+            }
+
+            try {
+                val registered = carPropertyManager.registerCallback(
+                    callback,
+                    propertyId,
+                    CarPropertyManager.SENSOR_RATE_UI
                 )
-            )
+
+                if (registered) {
+                    registeredProperties.add(propertyId)
+                } else {
+                    Log.w("AAOS", "Registration failed: $propertyId")
+                }
+            } catch (exception: SecurityException) {
+                Log.e(
+                    "AAOS",
+                    "Permission missing for property: $propertyId",
+                    exception
+                )
+            }
         }
 
         awaitClose {
-            carPropertyManager.unregisterCallback(
-                callback,
-                VehiclePropertyIds.PERF_VEHICLE_SPEED
-            )
+            registeredProperties.forEach { propertyId ->
+                carPropertyManager.unregisterCallback(
+                    callback,
+                    propertyId
+                )
+            }
         }
     }
 
-    override fun observeSpeedKmh(): Flow<Int> {
-        return observeSpeed().map { speedMps ->
-            (speedMps * 3.6f).toInt()
+    override fun observeVehicleDataRec(): Flow<VehicleData> {
+        return observeVehicleData().map { vehicleData ->
+            VehicleData(
+                speed = vehicleData.speed,
+                gear = vehicleData.gear,
+                isParkingBrakeEngaged = vehicleData.isParkingBrakeEngaged
+            )
         }
     }
 

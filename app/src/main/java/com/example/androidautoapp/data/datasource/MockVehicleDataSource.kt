@@ -13,48 +13,48 @@ class MockVehicleDataSource @Inject constructor(): VehicleDataSource {
         val vehicleUpdates = listOf(
 
             VehicleData(
-                speed = 0,
-                gear = "P",
+                speed = 0F,
+                gear = 0,
                 batteryPercentage = 85,
                 fuelPercentage = 100,
                 temperature = 28
             ),
 
             VehicleData(
-                speed = 20,
-                gear = "D",
+                speed = 20F,
+                gear = 1,
                 batteryPercentage = 85,
                 fuelPercentage = 70,
                 temperature = 28
             ),
 
             VehicleData(
-                speed = 40,
-                gear = "D",
+                speed = 40F,
+                gear = 2,
                 batteryPercentage = 85,
                 fuelPercentage = 60,
                 temperature = 28
             ),
 
             VehicleData(
-                speed = 60,
-                gear = "D",
+                speed = 60F,
+                gear = 3,
                 batteryPercentage = 84,
                 fuelPercentage = 40,
                 temperature = 28
             ),
 
             VehicleData(
-                speed = 80,
-                gear = "D",
+                speed = 0F,
+                gear = 0,
                 batteryPercentage = 84,
                 fuelPercentage = 30,
                 temperature = 28
             ),
 
             VehicleData(
-                speed = 0,
-                gear = "P",
+                speed = 100F,
+                gear = 4,
                 batteryPercentage = 84,
                 fuelPercentage = 19,
                 temperature = 28
